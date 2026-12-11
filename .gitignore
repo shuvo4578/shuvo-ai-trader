@@ -1,0 +1,36 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Runtime data and logs
+data/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.pid
+settings.json
+ledger.json
+
+# Archives and keys
+*.zip
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo

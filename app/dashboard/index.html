@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Trader — Autonomous 6-Agent Trading Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot" id="brandDot"></span>
+        <div>
+          <h1 class="brand-title">AI TRADER</h1>
+          <span class="brand-sub">6-Planet Autonomous MTF Trading Terminal</span>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill pill-conn" id="connPill">DISCONNECTED</span>
+        <span class="pill pill-sched" id="schedPill">IDLE</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="mode-switch" role="group" aria-label="Trading mode switch">
+        <button class="mode-btn active" id="btnModeObserve" data-mode="observe">Observe</button>
+        <button class="mode-btn" id="btnModeDemo" data-mode="demo">Demo</button>
+        <button class="mode-btn" id="btnModeLive" data-mode="live">Live</button>
+      </div>
+      <button class="icon-btn" id="btnReducedMotion" title="Toggle Reduced Motion" aria-pressed="false">
+        <span class="mono">MOTION: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Account summary">
+      <article class="card kpi-card">
+        <span class="kpi-label">Balance</span>
+        <strong class="kpi-value mono" id="kpiBalance">—</strong>
+        <span class="kpi-sub mono" id="kpiCurrency">USD</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Equity</span>
+        <strong class="kpi-value mono" id="kpiEquity">—</strong>
+        <span class="kpi-sub mono" id="kpiAvailable">Avail: —</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Floating Bot P&amp;L</span>
+        <strong class="kpi-value mono" id="kpiFloatingPnl">—</strong>
+        <span class="kpi-sub mono" id="kpiOpenCount">0 open</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Realized UTC Day</span>
+        <strong class="kpi-value mono" id="kpiRealizedPnl">—</strong>
+        <span class="kpi-sub mono" id="kpiAccountId">Account: —</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Last Scan / Next</span>
+        <strong class="kpi-value mono" id="kpiLastScan">—</strong>
+        <span class="kpi-sub mono" id="kpiCountdown">Next: —</span>
+      </article>
+    </section>
+
+    <!-- 6-Planet 3D Constellation + Controls -->
+    <section class="grid-main-top">
+      <article class="card constellation-card">
+        <div class="card-header">
+          <div>
+            <h2>6-Planet Agent Solar Constellation</h2>
+            <p class="card-sub">News Expert → Entry Expert → Risk Officer → Trade Council → Execution | Independent: Management Expert</p>
+          </div>
+          <span class="mono badge-count" id="activePlanetBadge">IDLE</span>
+        </div>
+
+        <div class="constellation-viewport" id="constellationViewport">
+          <canvas id="constellation3dCanvas" class="constellation-canvas"></canvas>
+          <div class="c3d-zoom-controls" aria-label="3D zoom controls">
+            <button class="c3d-zoom-btn" id="btn3dZoomIn" title="Zoom In">+</button>
+            <button class="c3d-zoom-btn" id="btn3dZoomOut" title="Zoom Out">−</button>
+            <button class="c3d-zoom-btn" id="btn3dReset" title="Reset View">⟲</button>
+          </div>
+        </div>
+
+        <div class="stage-strip" id="stageStrip">
+          <button class="stage-chip" data-stage="news_expert">
+            <span class="stage-dot" style="--dot-color:#06B6D4"></span>
+            <span class="stage-name">1. News Expert</span>
+            <span class="stage-status mono" id="stageStatusNews">IDLE</span>
+          </button>
+          <button class="stage-chip" data-stage="entry_expert">
+            <span class="stage-dot" style="--dot-color:#22C55E"></span>
+            <span class="stage-name">2. Entry Expert</span>
+            <span class="stage-status mono" id="stageStatusEntry">IDLE</span>
+          </button>
+          <button class="stage-chip" data-stage="risk_officer">
+            <span class="stage-dot" style="--dot-color:#A855F7"></span>
+            <span class="stage-name">3. Risk Officer</span>
+            <span class="stage-status mono" id="stageStatusRisk">IDLE</span>
+          </button>
+          <button class="stage-chip" data-stage="trade_council">
+            <span class="stage-dot" style="--dot-color:#38BDF8"></span>
+            <span class="stage-name">4. Trade Council</span>
+            <span class="stage-status mono" id="stageStatusCouncil">IDLE</span>
+          </button>
+          <button class="stage-chip" data-stage="execution">
+            <span class="stage-dot" style="--dot-color:#F59E0B"></span>
+            <span class="stage-name">5. Execution</span>
+            <span class="stage-status mono" id="stageStatusExec">IDLE</span>
+          </button>
+          <button class="stage-chip" data-stage="management_expert">
+            <span class="stage-dot" style="--dot-color:#14B8A6"></span>
+            <span class="stage-name">6. Management</span>
+            <span class="stage-status mono" id="stageStatusMgmt">IDLE</span>
+          </button>
+        </div>
+
+        <div class="stage-inspector" id="stageInspector">
+          <div class="inspector-head">
+            <span class="mono inspector-label" id="inspectorTitle">AGENT INSPECTOR</span>
+            <span class="mono inspector-meta" id="inspectorMeta">CLICK ANY PLANET TO INSPECT</span>
+          </div>
+          <p class="inspector-text" id="stageInspectorText">Select any planet or stage chip to inspect its live status, latency, role, and Bangla summary.</p>
+        </div>
+      </article>
+
+      <!-- Scheduler & Hard Limits + Council Meeting Room -->
+      <div class="side-stack">
+        <article class="card controls-card">
+          <div class="card-header">
+            <div>
+              <h2>Scheduler &amp; Hard Limits</h2>
+              <p class="card-sub">Enforced deterministically in Python</p>
+            </div>
+          </div>
+
+          <div class="scheduler-btns" id="schedulerControls">
+            <button class="btn btn-lime" id="btnSchedStart">Start</button>
+            <button class="btn btn-ghost" id="btnSchedPause">Pause</button>
+            <button class="btn btn-ghost" id="btnSchedRunOnce">Run scan</button>
+          </div>
+
+          <form class="limits-form" id="limitsForm">
+            <div class="field">
+              <label for="inputInterval">Scan Interval (min)</label>
+              <input type="number" id="inputInterval" min="1" max="1440" step="1" value="15" />
+            </div>
+            <div class="field">
+              <label for="inputManagementInterval">Mgmt Check (min)</label>
+              <input type="number" id="inputManagementInterval" min="1" max="1440" step="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="inputMaxTrades">Max Trades</label>
+              <input type="number" id="inputMaxTrades" min="1" max="50" step="1" value="3" />
+            </div>
+            <div class="field">
+              <label for="inputMaxRisk">Max Risk %</label>
+              <input type="number" id="inputMaxRisk" min="0.1" max="100" step="0.1" value="2" />
+            </div>
+            <button type="submit" class="btn btn-outline full-width" id="btnSaveLimits">Apply Limits</button>
+          </form>
+
+          <div class="usage-meters">
+            <div class="meter-row">
+              <div class="meter-head">
+                <span>Slots Used</span>
+                <span class="mono" id="slotsUsageText">0 / 3</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill" id="slotsMeterFill" style="width:0%"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head">
+                <span>Risk Used</span>
+                <span class="mono" id="riskUsageText">0.00% / 2.0%</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill" id="riskMeterFill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trade Council Meeting Room -->
+        <article class="card council-card">
+          <div class="card-header">
+            <div>
+              <h2>Trade Council Meeting Room</h2>
+              <p class="card-sub">Convenes every scan after News, Entry &amp; Risk finish</p>
+            </div>
+            <span class="mono badge-count" id="councilVerdictBadge">STANDBY</span>
+          </div>
+          <div class="council-outlook" id="councilOutlook">এখনো কোনো স্ক্যান মিটিং হয়নি।</div>
+          <div class="council-transcript" id="councilTranscript"></div>
+          <div class="council-verdicts" id="councilVerdicts"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Watchlist & Trade Brief -->
+    <section class="grid-main-mid">
+      <article class="card watchlist-card">
+        <div class="card-header">
+          <div>
+            <h2>Watchlist (24 Instruments)</h2>
+            <p class="card-sub">Click any row to inspect 7-TF candles &amp; agent logic</p>
+          </div>
+          <span class="mono badge-count" id="watchlistEligibleBadge">0 / 24 eligible</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="watchlistTable">
+            <thead>
+              <tr>
+                <th>Instrument</th>
+                <th>Bid</th>
+                <th>News</th>
+                <th>Setup / TF</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="watchlistBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card brief-card">
+        <div class="card-header brief-header">
+          <div>
+            <div class="brief-title-row">
+              <h2 id="briefInstrument">EURUSD</h2>
+              <span class="pill mono" id="briefTimeframe">15m</span>
+              <span class="pill mono" id="briefDecisionPill">WAIT</span>
+            </div>
+            <p class="card-sub" id="briefSubtitle">Trade Brief — Multi-Timeframe Closed Candles</p>
+          </div>
+          <div class="brief-nav" role="group" aria-label="Trade Brief navigation">
+            <button class="nav-arrow" id="btnBriefPrev" title="Previous instrument (Left Arrow)" aria-label="Previous instrument">&#8592;</button>
+            <span class="mono brief-counter" id="briefCounter">1 / 24</span>
+            <button class="nav-arrow" id="btnBriefNext" title="Next instrument (Right Arrow)" aria-label="Next instrument">&#8594;</button>
+          </div>
+        </div>
+
+        <div class="tf-tabs" id="tfTabs" role="tablist" aria-label="Timeframe selector">
+          <button class="tf-tab" data-tf="1m">1m</button>
+          <button class="tf-tab" data-tf="5m">5m</button>
+          <button class="tf-tab active" data-tf="15m">15m</button>
+          <button class="tf-tab" data-tf="30m">30m</button>
+          <button class="tf-tab" data-tf="1h">1h</button>
+          <button class="tf-tab" data-tf="4h">4h</button>
+          <button class="tf-tab" data-tf="1d">1d</button>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="tradeBriefChart"></canvas>
+          <div class="chart-tooltip hidden" id="chartTooltip"></div>
+        </div>
+
+        <div class="brief-metrics mono">
+          <div class="metric-box"><span class="m-label">Entry / Bid</span><strong id="briefEntry">—</strong></div>
+          <div class="metric-box"><span class="m-label">Stop Loss</span><strong id="briefSl" class="text-red">—</strong></div>
+          <div class="metric-box"><span class="m-label">Take Profit</span><strong id="briefTp" class="text-lime">—</strong></div>
+          <div class="metric-box"><span class="m-label">RSI (14)</span><strong id="briefRsi">—</strong></div>
+        </div>
+
+        <div class="brief-reasoning">
+          <div class="reason-block">
+            <span class="reason-label">News Expert Reasoning</span>
+            <p id="briefNewsReason">—</p>
+          </div>
+          <div class="reason-block">
+            <span class="reason-label">Entry / Technical Reasoning</span>
+            <p id="briefTechReason">—</p>
+          </div>
+          <div class="reason-block">
+            <span class="reason-label">Risk &amp; Council Review</span>
+            <p id="briefRiskReason">—</p>
+          </div>
+          <div class="reason-block">
+            <span class="reason-label">Management &amp; Execution</span>
+            <p id="briefMgmtReason">—</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Open Positions & Debug/Activity Console -->
+    <section class="grid-main-bottom">
+      <article class="card positions-card">
+        <div class="card-header">
+          <div>
+            <h2>Open Positions</h2>
+            <p class="card-sub">All open Capital.com deals, auto-synced to the ledger</p>
+          </div>
+          <span class="mono badge-count" id="positionsBadge">0 open</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Deal ID</th>
+                <th>Instrument</th>
+                <th>Side</th>
+                <th>Size</th>
+                <th>Entry</th>
+                <th>SL / TP</th>
+                <th>P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="positionsBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card activity-card">
+        <div class="card-header">
+          <div>
+            <h2>Activity &amp; Debug Console</h2>
+            <p class="card-sub">Live cycle audit, broker/AI errors &amp; diagnostics</p>
+          </div>
+          <div class="log-filter-tabs">
+            <button class="tf-tab active" data-logfilter="all" id="btnLogAll">All</button>
+            <button class="tf-tab" data-logfilter="errors" id="btnLogErr">Errors (<span id="errCountBadge">0</span>)</button>
+          </div>
+        </div>
+        <div class="activity-list" id="activityList"></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="liveModal" role="dialog" aria-modal="true" aria-labelledby="liveModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-dot"></span>
+        <h3 id="liveModalTitle">Switch to Live Trading</h3>
+      </div>
+      <p class="modal-desc">Live mode executes real-money orders on Capital.com. Type <strong class="mono text-lime">LIVE</strong> below to confirm.</p>
+      <input type="text" class="modal-input mono" id="liveConfirmInput" placeholder="Type LIVE" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btnLiveCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btnLiveConfirm" type="button">Switch to Live</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-box hidden" id="toastBox" role="status"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="/assets/charts.js" defer></script>
+  <script src="/assets/constellation-3d.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

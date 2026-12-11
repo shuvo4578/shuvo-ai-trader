@@ -1,0 +1,6 @@
+# Pure-Python dependencies (installable on Termux without a C/Rust compiler)
+# System-provided on Termux (install via `pkg install python-numpy` / pandas, do NOT pip-install inside venv):
+#   pandas
+#   numpy
+requests>=2.31.0
+python-dotenv>=1.0.1

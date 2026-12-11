@@ -1,0 +1,12 @@
+#!/data/data/com.termux/files/usr/bin/sh
+exec 2>&1
+# Resolve the project directory from this service symlink, so the service survives a move.
+SELF="$(readlink -f "$0")"
+PROJECT_DIR="$(cd "$(dirname "$SELF")/../.." && pwd)"
+cd "$PROJECT_DIR" || exit 1
+
+if command -v termux-wake-lock >/dev/null 2>&1; then
+  termux-wake-lock || true
+fi
+
+exec "$PROJECT_DIR/start.sh"

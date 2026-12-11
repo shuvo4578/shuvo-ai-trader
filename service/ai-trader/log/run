@@ -1,0 +1,5 @@
+#!/data/data/com.termux/files/usr/bin/sh
+SELF="$(readlink -f "$0")"
+LOG_DIR="$(cd "$(dirname "$SELF")/../../../logs" 2>/dev/null && pwd)/service"
+mkdir -p "$LOG_DIR"
+exec svlogd -tt "$LOG_DIR"
